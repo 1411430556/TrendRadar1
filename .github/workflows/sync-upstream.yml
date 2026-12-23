@@ -1,0 +1,45 @@
+name: 定时同步上游仓库
+on:
+  schedule:
+    # 每天 UTC 0:00 执行，对应北京时间 8:00，可按需修改 cron 表达式
+    - cron: '0 0 * * *'
+  # 支持在 Actions 页面手动触发同步
+  workflow_dispatch:
+
+# 授予工作流写仓库的权限
+permissions:
+  contents: write
+
+jobs:
+  sync-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出当前仓库代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # 拉取完整提交历史，必须开启才能合并
+          ref: main         # 你的仓库目标分支，通常是 main/master
+
+      - name: 配置 Git 身份信息
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: 添加上游仓库并拉取更新
+        run: |
+          git remote add upstream https://github.com/sansan0/TrendRadar.git
+          git fetch upstream
+
+      - name: 合并上游代码（保留你的本地修改）
+        run: |
+          # 自动合并上游 main 分支，无冲突则直接提交
+          git merge upstream/main --no-edit
+
+      # ===== 如果你想完全强制对齐上游、覆盖所有本地修改，替换上面的合并步骤 =====
+      # - name: 强制对齐上游代码（覆盖本地所有修改）
+      #   run: |
+      #     git reset --hard upstream/main
+
+      - name: 推送更新到你的仓库
+        run: |
+          git push origin main
