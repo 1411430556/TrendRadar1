@@ -5,20 +5,24 @@ on:
     - cron: '0 0 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 env:
   # 统一配置分支名，你的仓库分支与上游分支保持一致即可
   LOCAL_BRANCH: master
   UPSTREAM_BRANCH: master
 
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
 jobs:
   sync-upstream:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: 检出当前仓库代码
-        uses: actions/checkout@v5  # 升级到v5，消除Node.js版本警告
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           ref: ${{ env.LOCAL_BRANCH }}
@@ -31,19 +35,39 @@ jobs:
       - name: 添加上游仓库并拉取更新
         run: |
           git remote add upstream https://github.com/sansan0/TrendRadar.git
-          git fetch upstream
+          git fetch upstream ${{ env.UPSTREAM_BRANCH }}
 
       - name: 合并上游代码（配置文件优先保留本地）
+        id: merge
         run: |
+          # 上游没有新提交时跳过合并与推送
+          if [ "$(git rev-list --count HEAD..upstream/${{ env.UPSTREAM_BRANCH }})" -eq 0 ]; then
+            echo "ℹ️ 上游没有新提交，跳过合并与推送"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
           # 先尝试自动合并
           if git merge upstream/${{ env.UPSTREAM_BRANCH }} --no-edit; then
             echo "✅ 自动合并成功，无冲突"
           else
+            # 区分「合并冲突」与其他合并失败
+            if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+              echo "❌ 合并失败，且非冲突导致，请检查日志"
+              exit 1
+            fi
+
             echo "⚠️ 检测到合并冲突，自动处理配置类文件（优先保留本地）"
             
-            # 对 config 目录下的配置文件，优先保留你本地的修改
-            git checkout --ours -- config/
-            git add config/
+            # 仅对 config 目录下真正冲突的文件保留本地版本，已自动合并的上游改动不受影响
+            CONFLICT_CONFIG=$(git diff --name-only --diff-filter=U -- config/)
+            if [ -n "$CONFLICT_CONFIG" ]; then
+              echo "$CONFLICT_CONFIG" | while IFS= read -r file; do
+                git checkout --ours -- "$file"
+                git add -- "$file"
+              done
+            fi
             
             # 检查是否还有非配置类的冲突
             CONFLICT_FILES=$(git diff --name-only --diff-filter=U)
@@ -54,10 +78,13 @@ jobs:
             fi
             
             # 完成合并提交
-            git commit -m "chore: 同步上游更新，自动解决配置文件冲突" --no-edit
+            git commit -m "chore: 同步上游更新，自动解决配置文件冲突"
             echo "✅ 冲突自动处理完成"
           fi
 
       - name: 推送更新到你的仓库
+        if: steps.merge.outputs.changed == 'true'
         run: |
+          # 推送前同步远端最新提交，避免其他推送导致 push 被拒
+          git pull --rebase origin ${{ env.LOCAL_BRANCH }}
           git push origin ${{ env.LOCAL_BRANCH }}
