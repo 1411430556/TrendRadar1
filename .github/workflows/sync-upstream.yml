@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0    # 拉取完整提交历史，必须开启才能合并
-          ref: main         # 你的仓库目标分支，通常是 main/master
+          ref: master         # 你的仓库目标分支，通常是 main/master
 
       - name: 配置 Git 身份信息
         run: |
