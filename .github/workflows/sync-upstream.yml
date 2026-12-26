@@ -37,7 +37,7 @@ jobs:
           git remote add upstream https://github.com/sansan0/TrendRadar.git
           git fetch upstream ${{ env.UPSTREAM_BRANCH }}
 
-      - name: 合并上游代码（配置文件优先保留本地）
+      - name: 合并上游代码（配置文件优先保留本地，README 以上游为准）
         id: merge
         run: |
           # 上游没有新提交时跳过合并与推送
@@ -58,13 +58,22 @@ jobs:
               exit 1
             fi
 
-            echo "⚠️ 检测到合并冲突，自动处理配置类文件（优先保留本地）"
+            echo "⚠️ 检测到合并冲突，自动处理配置文件与 README"
             
             # 仅对 config 目录下真正冲突的文件保留本地版本，已自动合并的上游改动不受影响
             CONFLICT_CONFIG=$(git diff --name-only --diff-filter=U -- config/)
             if [ -n "$CONFLICT_CONFIG" ]; then
               echo "$CONFLICT_CONFIG" | while IFS= read -r file; do
                 git checkout --ours -- "$file"
+                git add -- "$file"
+              done
+            fi
+            
+            # README 冲突以上游最新版本为准
+            CONFLICT_README=$(git diff --name-only --diff-filter=U -- README.md README-EN.md)
+            if [ -n "$CONFLICT_README" ]; then
+              echo "$CONFLICT_README" | while IFS= read -r file; do
+                git checkout --theirs -- "$file"
                 git add -- "$file"
               done
             fi
@@ -78,7 +87,7 @@ jobs:
             fi
             
             # 完成合并提交
-            git commit -m "chore: 同步上游更新，自动解决配置文件冲突"
+            git commit -m "chore: 同步上游更新，自动解决配置与 README 冲突"
             echo "✅ 冲突自动处理完成"
           fi
 
