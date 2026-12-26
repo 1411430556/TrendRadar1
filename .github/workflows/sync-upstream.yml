@@ -95,5 +95,6 @@ jobs:
         if: steps.merge.outputs.changed == 'true'
         run: |
           # 推送前同步远端最新提交，避免其他推送导致 push 被拒
-          git pull --rebase origin ${{ env.LOCAL_BRANCH }}
+          # 不能使用 --rebase：合并提交包含上游提交，rebase 会重放这些提交并再次触发 README 冲突
+          git pull --no-rebase --no-edit origin ${{ env.LOCAL_BRANCH }}
           git push origin ${{ env.LOCAL_BRANCH }}
