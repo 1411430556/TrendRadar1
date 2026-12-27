@@ -25,7 +25,7 @@
 | 분류 | 도구 | 사용 예시 |
 | --- | --- | --- |
 | [인기 뉴스](#news) | [`get_latest_news`](#get_latest_news) | Zhihu와 Weibo에서 오늘 수집한 뉴스 10건을 링크와 함께 보여 줘. |
-| [인기 뉴스](#news) | [`get_news_by_date`](#get_news_by_date) | 어제의 인기 뉴스 5건을 링크와 함께 보여 줘. |
+| [인기 뉴스](#news) | [`get_news_by_date`](#get_news_by_date) | 최근 7일간의 인기 뉴스 5건을 링크와 함께 보여 줘. |
 | [인기 뉴스](#news) | [`get_trending_topics`](#get_trending_topics) | 오늘 제목에서 자주 나온 단어 20개를 뽑아 줘. |
 | [인기 뉴스](#news) | [`search_news`](#search_news) | 예제 기간의 AI 관련 뉴스를 가중치순으로 링크와 함께 보여 줘. |
 | [RSS 구독](#rss) | [`get_latest_rss`](#get_latest_rss) | 최근 3일간의 RSS 글 20건과 요약을 보여 줘. |
@@ -84,13 +84,15 @@
 
 <a id="get_news_by_date"></a>
 
-### Q2 · 어제의 인기 뉴스 5건을 링크와 함께 보여 줘.
+### Q2 · 최근 7일간의 인기 뉴스 5건을 링크와 함께 보여 줘.
 
-`get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+`get_news_by_date(date_range="last 7 days", limit=5, include_url=True)`
 
 오늘부터 365일 전까지 조회할 수 있습니다. Q17에서 날짜를 확인하세요. 그보다 오래된 데이터는 Q4의 키워드 검색으로 찾을 수 있습니다.
 
-날짜를 생략하면 오늘을 조회합니다. `date_range`에 범위를 전달해도 시작일 `start` 하루만 조회합니다. 여러 날은 `search_news`를 쓰거나 날짜별로 조회하세요.
+`date_range`를 생략하면 오늘을 조회합니다. 특정 날짜, `this week`, `last 7 days` 또는 시작일과 종료일을 모두 포함하는 기간 `{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"}`을 지정할 수 있습니다.
+
+전체 기간의 뉴스를 순위가 높은 순서로 표시하고, 같은 순위에서는 날짜가 빠른 뉴스를 먼저 표시합니다. `limit`은 전체 결과에 적용되므로(기본 50건, 최대 1,000건) 일부 날짜의 뉴스는 결과에서 빠질 수 있습니다. 데이터가 없는 날짜는 `summary.missing_dates`에 표시됩니다. 기간 전체에 데이터가 없으면 `DATA_NOT_FOUND`를 반환합니다.
 
 <a id="get_trending_topics"></a>
 

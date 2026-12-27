@@ -1619,7 +1619,13 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    - **Name（名称）**：`EMAIL_SMTP_PORT`（可选配置，请复制粘贴此名称）
    - **Secret（值）**：SMTP端口（可留空，系统会自动识别）
 
-   **说明**：邮件推送需要配置至少**3个必需** Secret（EMAIL_FROM、EMAIL_PASSWORD、EMAIL_TO），后两个为可选配置
+   - **Name（名称）**：`EMAIL_SMTP_USERNAME`（可选配置，请复制粘贴此名称）
+   - **Secret（值）**：SMTP 登录用户名。留空时使用 `EMAIL_FROM`，填写后发件地址仍为 `EMAIL_FROM`。
+
+   - **Name（名称）**：`EMAIL_REPLY_TO`（可选配置，请复制粘贴此名称）
+   - **Secret（值）**：收件人回复时使用的邮箱地址（留空时不设置 Reply-To）
+
+   邮件推送只需配置 **3 个必填 Secret**（`EMAIL_FROM`、`EMAIL_PASSWORD`、`EMAIL_TO`）。其余邮件设置均可省略。
 
    <br>
 
@@ -1677,6 +1683,8 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
    如果自动识别失败，可手动配置 SMTP：
    - `EMAIL_SMTP_SERVER`：如 smtp.gmail.com
    - `EMAIL_SMTP_PORT`：如 587（TLS）或 465（SSL）
+
+   如果登录名与发件地址不同，可单独设置 `EMAIL_SMTP_USERNAME`。需要将回复转到其他邮箱时，填写 `EMAIL_REPLY_TO`。这两项也可以在 `config.yaml` 的 `notification.channels.email` 下分别设置为 `smtp_username` 和 `reply_to`。
    <br>
 
    **如果有多个收件人(注意是英文逗号分隔)**：

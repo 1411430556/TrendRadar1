@@ -25,7 +25,7 @@
 | Kategori | Araç | Örnek İstem |
 | --- | --- | --- |
 | [Gündem Listeleri](#news) | [`get_latest_news`](#get_latest_news) | Bugün Zhihu ve Weibo'dan toplanan 10 haberi bağlantılarıyla göster. |
-| [Gündem Listeleri](#news) | [`get_news_by_date`](#get_news_by_date) | Dünkü 5 haberi bağlantılarıyla göster. |
+| [Gündem Listeleri](#news) | [`get_news_by_date`](#get_news_by_date) | Son 7 günün en üst sıradaki 5 haberini bağlantılarıyla göster. |
 | [Gündem Listeleri](#news) | [`get_trending_topics`](#get_trending_topics) | Bugünkü başlıklardan en sık geçen 20 terimi çıkar. |
 | [Gündem Listeleri](#news) | [`search_news`](#search_news) | Örnek tarih aralığındaki AI haberlerini ağırlığa göre sıralayıp bağlantılarıyla göster. |
 | [RSS Akışları](#rss) | [`get_latest_rss`](#get_latest_rss) | Son 3 günün 20 RSS kaydını özetleriyle göster. |
@@ -84,13 +84,15 @@ Bugüne ait yerel olarak kaydedilmiş haberleri okur. Varsayılan olarak tüm pl
 
 <a id="get_news_by_date"></a>
 
-### Q2 · Dünkü 5 haberi bağlantılarıyla göster.
+### Q2 · Son 7 günün en üst sıradaki 5 haberini bağlantılarıyla göster.
 
-`get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+`get_news_by_date(date_range="last 7 days", limit=5, include_url=True)`
 
 Bugün ve son 365 gün desteklenir. Mevcut günleri Q17 ile kontrol edebilirsiniz; daha eski kayıtlar için Q4'teki aramayı kullanın.
 
-Tarih verilmezse bugün kullanılır. `date_range` bir aralık içeriyorsa yalnızca `start` günü okunur. Birden fazla gün için `search_news` kullanın veya günleri ayrı ayrı sorgulayın.
+`date_range` belirtilmezse bugün kullanılır. Tek bir tarih, `this week`, `last 7 days` veya her iki tarih de dahil olmak üzere bir aralık `{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"}` belirtebilirsiniz.
+
+Tüm dönemin haberleri sıralamadaki yerlerine göre listelenir. Sıralama eşitse daha eski tarihli haber önce gösterilir. `limit` tüm dönem için geçerlidir (varsayılan 50, en fazla 1000). Bu yüzden sonuçlarda her günden haber olmayabilir. Veri bulunmayan günler `summary.missing_dates` alanında listelenir. Hiçbir gün için veri yoksa `DATA_NOT_FOUND` döner.
 
 <a id="get_trending_topics"></a>
 

@@ -25,7 +25,7 @@
 | 分類 | 工具名稱 | 提問範例 |
 | --- | --- | --- |
 | [熱榜新聞](#news) | [`get_latest_news`](#get_latest_news) | 顯示今日 Zhihu 與 Weibo 收集到的 10 則新聞，並附上連結。 |
-| [熱榜新聞](#news) | [`get_news_by_date`](#get_news_by_date) | 顯示昨日的 5 則新聞並附上連結。 |
+| [熱榜新聞](#news) | [`get_news_by_date`](#get_news_by_date) | 顯示最近 7 天的 5 則熱榜新聞並附上連結。 |
 | [熱榜新聞](#news) | [`get_trending_topics`](#get_trending_topics) | 從今日新聞標題中自動擷取最常出現的 20 個詞彙。 |
 | [熱榜新聞](#news) | [`search_news`](#search_news) | 搜尋範例日期區間內關於 AI 的新聞，依權重排序並附上連結。 |
 | [RSS 訂閱](#rss) | [`get_latest_rss`](#get_latest_rss) | 顯示最近 3 天的 20 筆 RSS 項目並附帶摘要。 |
@@ -84,13 +84,15 @@
 
 <a id="get_news_by_date"></a>
 
-### Q2 · 顯示昨日的 5 則新聞並附上連結。
+### Q2 · 顯示最近 7 天的 5 則熱榜新聞並附上連結。
 
-`get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+`get_news_by_date(date_range="last 7 days", limit=5, include_url=True)`
 
 支援今日與過去 365 天，可先用 Q17 確認已有日期；更早的紀錄請改用 Q4 的關鍵字檢索。
 
-未提供日期時預設查今日。若 `date_range` 傳入區間，僅會讀取 `start` 當天；跨多日查詢請改用 `search_news` 或逐日呼叫。
+`date_range` 預設為今日，可指定單日、`this week`、`last 7 days` 或包含起訖日的區間 `{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"}`。
+
+所有日期的新聞依排名合併排序，名次相同時日期較早者優先。`limit` 預設共 50 則，最多 1,000 則，結果可能未涵蓋每一天。`summary.missing_dates` 會列出沒有資料的日期。整段期間都沒有資料時會回傳 `DATA_NOT_FOUND`。
 
 <a id="get_trending_topics"></a>
 

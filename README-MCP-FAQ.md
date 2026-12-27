@@ -26,7 +26,7 @@
 |:----:|---------|---------|
 | **日期** | [`resolve_date_range`](#resolve_date_range) | 解析"本周"、"最近7天"等自然语言为标准日期 |
 | **查询** | [`get_latest_news`](#get_latest_news) | 读取本地当天的热榜新闻 |
-| | [`get_news_by_date`](#get_news_by_date) | 按单个日期查询历史新闻 |
+| | [`get_news_by_date`](#get_news_by_date) | 按单日或日期范围查询历史新闻 |
 | | [`get_trending_topics`](#get_trending_topics) | 获取热点话题统计（支持自动提取） |
 | **RSS** | [`get_latest_rss`](#get_latest_rss) | 获取最新 RSS 订阅内容 |
 | | [`search_rss`](#search_rss) | 在 RSS 数据中搜索关键词 |
@@ -138,15 +138,18 @@
 
 <a id="get_news_by_date"></a>
 
-### Q2: 如何查询特定日期的新闻？
+### Q2: 如何查询某天或一段时间内的新闻？
 
 `get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+
+`get_news_by_date(date_range="最近7天", limit=20)`
 
 仅支持今天和过去 365 天内的日期。请用 Q17 查看可用日期。更早的存档可通过 Q4 的关键词查询示例检索。
 
 **你可以这样问：**
 
 - "查询昨天的新闻"
+- "列出最近 7 天排名最靠前的 20 条新闻"
 - "看看 3 天前知乎的新闻"
 - "2026-12-01 的新闻有哪些"
 - "上周一的新闻"
@@ -157,12 +160,14 @@
 - 相对日期：今天、昨天、前天、3 天前
 - 星期：上周一、本周三、last monday
 - 绝对日期：2026-12-01、12月1日
+- 日期范围可用 `本周`、`最近7天`、`this week`、`last 7 days`，也可传入 `{"start":"2026-12-01","end":"2026-12-03"}`，包含起止两天。
 
 **工具返回行为：**
 
-- 不指定日期时自动查询今天（节省 token）
-- 默认返回最多 50 条。传入日期范围时只读取 `start` 这一天。跨多日检索请使用 `search_news`，或逐日查询。
-- 默认不包含 URL 链接
+- 不指定日期时默认查询今天。
+- 所有日期的新闻按排名升序排列，排名相同的按日期从早到晚排列。`limit` 限制返回总数，默认 50 条，最多 1000 条，因此结果可能不会覆盖每一天。
+- `summary.missing_dates` 列出没有数据的日期。整个范围都没有数据时返回 `DATA_NOT_FOUND`。
+- 默认不包含 URL 链接。
 
 **AI 展示行为（重要）：**
 
@@ -862,6 +867,11 @@
 | `bark` | Markdown | `BARK_URL` |
 | `slack` | mrkdwn | `SLACK_WEBHOOK_URL` |
 | `generic_webhook` | Markdown / JSON | `GENERIC_WEBHOOK_URL` |
+
+邮件渠道可在 `notification.channels.email` 下设置两个可选字段，非空环境变量优先于 YAML 配置。
+
+- `smtp_username`（`EMAIL_SMTP_USERNAME`）仅用于登录 SMTP，留空时使用发件人邮箱。
+- `reply_to`（`EMAIL_REPLY_TO`）指定接收回复的邮箱，留空时不添加 `Reply-To` 邮件头。
 
 <a id="get_channel_format_guide"></a>
 

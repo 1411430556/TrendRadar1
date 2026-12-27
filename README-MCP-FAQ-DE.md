@@ -25,7 +25,7 @@ Wählen Sie im Client ein beliebiges KI-Modell mit Werkzeugunterstützung (z. B.
 | Bereich | Werkzeug | Beispielanfrage |
 | --- | --- | --- |
 | [Nachrichtenranglisten](#news) | [`get_latest_news`](#get_latest_news) | Zeige zehn heutige Meldungen von Zhihu und Weibo mit Links. |
-| [Nachrichtenranglisten](#news) | [`get_news_by_date`](#get_news_by_date) | Zeige fünf Meldungen von gestern mit Links. |
+| [Nachrichtenranglisten](#news) | [`get_news_by_date`](#get_news_by_date) | Zeige fünf Meldungen der letzten sieben Tage mit Links. |
 | [Nachrichtenranglisten](#news) | [`get_trending_topics`](#get_trending_topics) | Ermittle die 20 häufigsten Begriffe aus heutigen Schlagzeilen. |
 | [Nachrichtenranglisten](#news) | [`search_news`](#search_news) | Zeige Nachrichten über AI aus dem Beispielzeitraum nach Gewicht sortiert mit Links. |
 | [RSS-Feeds](#rss) | [`get_latest_rss`](#get_latest_rss) | Zeige 20 RSS-Einträge der letzten drei Tage mit Zusammenfassungen. |
@@ -84,13 +84,15 @@ Liest die lokal gespeicherten Meldungen des heutigen Tages. Standardmäßig werd
 
 <a id="get_news_by_date"></a>
 
-### Q2 · Zeige fünf Meldungen von gestern mit Links.
+### Q2 · Zeige fünf Meldungen der letzten sieben Tage mit Links.
 
-`get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+`get_news_by_date(date_range="last 7 days", limit=5, include_url=True)`
 
 Zulässig sind heute und die letzten 365 Tage. Prüfen Sie verfügbare Tage mit Q17. Ältere Einträge finden Sie über die Stichwortsuche in Q4.
 
-Ohne Datum gilt der heutige Tag. Bei einem Zeitraum in `date_range` zählt nur der Tag `start`. Für mehrere Tage verwenden Sie `search_news` oder fragen jeden Tag einzeln ab.
+Ohne `date_range` gilt der heutige Tag. Sie können einen Tag, `this week`, `last 7 days` oder einen Zeitraum `{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"}` einschließlich beider Grenztage angeben.
+
+Alle Treffer werden nach Rang sortiert. Bei gleichem Rang steht das frühere Datum zuerst. `limit` gilt für den gesamten Zeitraum (Standard 50, maximal 1.000). Daher kann ein Tag trotz vorhandener Daten fehlen. `summary.missing_dates` nennt die Tage ohne Daten. Fehlen Daten für den gesamten Zeitraum, erhalten Sie `DATA_NOT_FOUND`.
 
 <a id="get_trending_topics"></a>
 

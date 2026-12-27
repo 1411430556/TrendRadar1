@@ -25,7 +25,7 @@
 | 分類 | ツール | 質問例 |
 | --- | --- | --- |
 | [ニュースランキング](#news) | [`get_latest_news`](#get_latest_news) | Zhihu と Weibo で今日収集したニュースを 10 件、リンク付きで見せてください。 |
-| [ニュースランキング](#news) | [`get_news_by_date`](#get_news_by_date) | 昨日のニュースを 5 件、リンク付きで見せてください。 |
+| [ニュースランキング](#news) | [`get_news_by_date`](#get_news_by_date) | 直近 7 日間のニュースを 5 件、リンク付きで見せてください。 |
 | [ニュースランキング](#news) | [`get_trending_topics`](#get_trending_topics) | 今日の見出しから頻出語を 20 件抽出してください。 |
 | [ニュースランキング](#news) | [`search_news`](#search_news) | サンプル期間中の AI 関連ニュースを重み順にリンク付きで見せてください。 |
 | [RSS フィード](#rss) | [`get_latest_rss`](#get_latest_rss) | 過去 3 日の RSS 記事を 20 件、要約付きで見せてください。 |
@@ -84,13 +84,15 @@
 
 <a id="get_news_by_date"></a>
 
-### Q2 · 昨日のニュースを 5 件、リンク付きで見せてください。
+### Q2 · 直近 7 日間のニュースを 5 件、リンク付きで見せてください。
 
-`get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
+`get_news_by_date(date_range="last 7 days", limit=5, include_url=True)`
 
 本日から 365 日前までの日付を指定できます。Q17 で保存日を確認してください。それより古い記事には Q4 のキーワード検索を使えます。
 
-既定は今日です。`date_range` に範囲を渡しても `start` の 1 日だけが対象です。複数日は `search_news` を使うか日ごとに取得します。
+`date_range` の既定値は今日です。特定の日付、`this week`、`last 7 days`、または開始日と終了日を含む期間 `{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"}` を指定できます。
+
+期間内のニュースを上位から順に並べ、同順位なら日付の早いものを優先します。`limit` は合計件数の上限（既定 50 件、最大 1,000 件）で、すべての日のニュースが含まれるとは限りません。データがない日は `summary.missing_dates` に表示され、期間中に 1 件もデータがない場合は `DATA_NOT_FOUND` が返ります。
 
 <a id="get_trending_topics"></a>
 

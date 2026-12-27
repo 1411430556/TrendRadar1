@@ -1567,7 +1567,13 @@ Transform from "algorithm recommendation captivity" to "actively getting the inf
 - **Name**: `EMAIL_SMTP_PORT` (Optional, please copy and paste this name)
 - **Secret (Value)**: SMTP port (leave empty for auto-detection)
 
-**Note**: Email push requires at least **3 required** Secrets (EMAIL_FROM, EMAIL_PASSWORD, EMAIL_TO), the last two are optional
+- **Name**: `EMAIL_SMTP_USERNAME` (Optional, please copy and paste this name)
+- **Secret (Value)**: SMTP login username. Defaults to `EMAIL_FROM` and leaves the sender address unchanged.
+
+- **Name**: `EMAIL_REPLY_TO` (Optional, please copy and paste this name)
+- **Secret (Value)**: Address used when recipients reply (leave empty to omit Reply-To)
+
+Email notifications require **three secrets** (`EMAIL_FROM`, `EMAIL_PASSWORD`, and `EMAIL_TO`). All other email settings are optional.
 
 <br>
 
@@ -1625,6 +1631,8 @@ Transform from "algorithm recommendation captivity" to "actively getting the inf
 If auto-detect fails, manually configure SMTP:
 - `EMAIL_SMTP_SERVER`: Like smtp.gmail.com
 - `EMAIL_SMTP_PORT`: Like 587 (TLS) or 465 (SSL)
+
+Set `EMAIL_SMTP_USERNAME` if your login differs from the sender address. Use `EMAIL_REPLY_TO` to direct replies to another mailbox. In `config.yaml`, the corresponding fields are `smtp_username` and `reply_to` under `notification.channels.email`.
 <br>
 
 **Multiple Recipients (note: English comma separator)**:

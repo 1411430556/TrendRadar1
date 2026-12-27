@@ -26,7 +26,7 @@
 |:--------:|-----------|-------------|
 | **Date** | [`resolve_date_range`](#resolve_date_range) | Parse "this week", "last 7 days" to standard dates |
 | **Query** | [`get_latest_news`](#get_latest_news) | Read today's locally stored hotlists |
-| | [`get_news_by_date`](#get_news_by_date) | Read archived news for one day |
+| | [`get_news_by_date`](#get_news_by_date) | Read archived news for a day or date range |
 | | [`get_trending_topics`](#get_trending_topics) | Get trending topics statistics (auto-extract supported) |
 | **RSS** | [`get_latest_rss`](#get_latest_rss) | Get latest RSS subscription content |
 | | [`search_rss`](#search_rss) | Search keywords in RSS data |
@@ -138,15 +138,18 @@ Start with a small query and review [your usage](https://cloud.siliconflow.cn/me
 
 <a id="get_news_by_date"></a>
 
-### Q2: How to query news from a specific date?
+### Q2: How do I query news for a day or date range?
 
 `get_news_by_date(date_range="yesterday", limit=5, include_url=True)`
 
-Choose today or a date no more than 365 days ago. Check availability with Q17. For older archives, use the keyword search in Q4.
+`get_news_by_date(date_range="last 7 days", limit=20)`
+
+All dates must fall between 365 days ago and today. Check availability with Q17. For older archives, use the keyword search in Q4.
 
 **You can ask like this:**
 
 - "Query yesterday's news"
+- "Show the 20 highest-ranked headlines from the last 7 days"
 - "Check Zhihu news from 3 days ago"
 - "What news was there on 2026-12-01"
 - "News from last Monday"
@@ -154,15 +157,17 @@ Choose today or a date no more than 365 days ago. Check availability with Q17. F
 
 **Supported date formats:**
 
-- Relative dates: today, yesterday, day before yesterday, 3 days ago
+- Relative dates: today, yesterday, 2 days ago, 3 days ago
 - Days of week: last Monday, this Wednesday
 - Absolute dates: 2026-12-01
+- For a range, use `this week`, `last 7 days`, or an object such as `{"start":"2026-12-01","end":"2026-12-03"}`. Both dates are included.
 
 **Tool return behavior:**
 
-- Automatically queries today when date not specified (saves tokens)
-- Returns up to 50 items by default. When passed a range, this tool reads only the `start` day. Use `search_news` for multi-day searches or query each date separately.
-- Does not include URL links by default
+- Omitting the date selects today.
+- The tool sorts all headlines in the range by rank, with the highest-ranked first. Earlier dates come first for tied ranks. `limit` applies to the entire range (default 50, maximum 1,000), so some days may have no headlines in the results.
+- `summary.missing_dates` lists dates with no data. If the entire range has no data, the tool returns `DATA_NOT_FOUND`.
+- The tool omits URLs by default.
 
 **AI display behavior (Important):**
 
@@ -862,6 +867,11 @@ Check the configuration status and sources of the nine channels below. Use `noti
 | `bark` | Markdown | `BARK_URL` |
 | `slack` | mrkdwn | `SLACK_WEBHOOK_URL` |
 | `generic_webhook` | Markdown / JSON | `GENERIC_WEBHOOK_URL` |
+
+Two email fields are optional under `notification.channels.email`. Nonempty environment variables take precedence over YAML.
+
+- `smtp_username` (`EMAIL_SMTP_USERNAME`) sets the SMTP login. It defaults to the sender address.
+- `reply_to` (`EMAIL_REPLY_TO`) directs replies to another mailbox. Leave it blank to omit the `Reply-To` header.
 
 <a id="get_channel_format_guide"></a>
 
