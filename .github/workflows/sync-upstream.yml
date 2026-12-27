@@ -26,6 +26,8 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ env.LOCAL_BRANCH }}
+          # 推送含 .github/workflows 改动的提交需要 workflow 权限，未配置密钥时回退默认令牌
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
 
       - name: 配置 Git 身份信息
         run: |
